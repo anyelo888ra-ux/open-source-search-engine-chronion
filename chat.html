@@ -343,7 +343,7 @@
                     aiResponse = `Para poder responderte, puedo buscarla, pero primero debes darme permiso en ⚙️ Configuración. (Simulado: 190.0.0.1).`;
                 } 
                 // 2. Saludos
-                if (lowerText.match(/^(hola|qué tal|buenos días|buenas tardes|hey|quien eres|quién eres)/)) {
+                else if (lowerText.match(/^(hola|qué tal|buenos días|buenas tardes|hey|quien eres|quién eres)/)) {
                     aiResponse = "¡Hola! Soy Chronioñ IA. Puedo consultar Wikipedia y los sitios que estén registrados en el buscador. Mis respuestas indican sus fuentes; no necesito una API key para estas consultas.";
                 } else {
                     const [wikiResult, registryResult] = await Promise.all([
