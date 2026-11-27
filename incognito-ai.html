@@ -158,21 +158,41 @@
                 const lowerText = text.toLowerCase();
                 let aiResponse = "";
 
-                // 1. Saludos
+                // Respuestas con fuentes abiertas y sitios registrados, sin clave API.
                 if (lowerText.match(/^(hola|qué tal|buenos días|buenas tardes|hey|quien eres|quién eres)/)) {
-                    aiResponse = "¡Hola! Soy Chronioñ IA en modo incógnito. Puedo buscar información o charlar, pero no guardaré nada de lo que digas. ¿Qué necesitas?";
-                } 
-                // 2. Búsqueda en Wikipedia
-                else {
-                    const wikiRes = await fetch(`https://es.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(text)}&gsrlimit=1&prop=extracts&exintro&explaintext&format=json&origin=*`);
-                    const data = await wikiRes.json();
-                    
-                    if (data.query && data.query.pages) {
-                        const page = Object.values(data.query.pages)[0];
-                        aiResponse = page.extract || "Parece que encontré el artículo, pero no puedo extraer su resumen.";
-                        if(aiResponse.length > 400) aiResponse = aiResponse.substring(0, 400) + "...";
-                    } else {
-                        aiResponse = "Parece que no hay una respuesta disponible para esta búsqueda. Prueba con otra pregunta más específica o diferente.";
+                    aiResponse = "¡Hola! Soy Chronioñ IA en modo incógnito. Puedo consultar Wikipedia y los sitios registrados en el buscador. No guardaré el chat en el almacenamiento del navegador.";
+                } else {
+                    const [wikiResult, registryResult] = await Promise.all([
+                        fetch("https://es.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" + encodeURIComponent(text) + "&gsrlimit=4&prop=extracts&exintro=1&explaintext=1&format=json&origin=*").then(response => response.ok ? response.json() : {}).catch(() => ({})),
+                        fetch("urls-db.json", {cache:"no-store"}).then(response => response.ok ? response.json() : []).catch(() => [])
+                    ]);
+                    const wikiPages = Object.values(wikiResult.query?.pages || {});
+                    const registry = Array.isArray(registryResult) ? registryResult : [];
+                    const terms = text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/\s+/).filter(word=>word.length>2);
+                    const sources = [];
+                    wikiPages.forEach(page => {
+                        if(page.extract)sources.push({title:page.title,description:page.extract,url:"https://es.wikipedia.org/wiki/"+encodeURIComponent(String(page.title).replace(/ /g,"_"))});
+                    });
+                    registry.forEach(site => {
+                        if(!site||!site.url||!site.description)return;
+                        const haystack=(String(site.title)+" "+String(site.description)+" "+String(site.category||"")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+                        const score=terms.reduce((sum,term)=>sum+(haystack.includes(term)?1:0),0);
+                        if(score>0)sources.push({title:site.title||"Sitio registrado",description:site.description,url:site.url,score:score});
+                    });
+                    const ranked=sources.map(source=>{
+                        const sentences=String(source.description).replace(/\s+/g," ").split(/(?<=[.!?])\s+/);
+                        const best=sentences.map(sentence=>{
+                            const normalized=sentence.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+                            return {sentence:sentence,score:terms.reduce((sum,term)=>sum+(normalized.includes(term)?2:0),0)};
+                        }).sort((a,b)=>b.score-a.score)[0];
+                        return {source:source,sentence:best&&best.sentence?best.sentence:String(source.description).slice(0,300),score:(best?best.score:0)+(source.score||0)};
+                    }).filter(item=>item.sentence&&item.score>0).sort((a,b)=>b.score-a.score).slice(0,4);
+                    if(ranked.length){
+                        aiResponse="Esto es lo que encontré sobre «"+text+"»:\n\n";
+                        ranked.forEach((item,index)=>{aiResponse+=(index+1)+". "+item.sentence+"\nFuente: "+item.source.title+" — "+item.source.url+"\n\n";});
+                        aiResponse+="Resumen construido a partir de fragmentos publicados por esas fuentes; abre los enlaces para consultar el contexto completo.";
+                    }else{
+                        aiResponse="No encontré coincidencias suficientes en Wikipedia ni en los sitios registrados de Chronioñ. Prueba con una pregunta más concreta.";
                     }
                 }
 
@@ -196,7 +216,8 @@
         function appendMessageToUI(role, text) {
             const inner = document.getElementById('chat-inner');
             if (!inner) return;
-            const formattedText = text.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            const escapedText = String(text).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+            const formattedText = escapedText.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
 
             if (role === 'user') {
                 inner.innerHTML += `<div class="message user"><div class="bubble">${formattedText}</div></div>`;
