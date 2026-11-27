@@ -1388,6 +1388,40 @@ function renderEasterEgg(type, q) {
    MOTOR PRINCIPAL
 ========================================= */
 
+
+function chronionBuildAnswer(q,pages,sites){
+    const terms=normalizeText(q).split(/\s+/).filter(word=>word.length>2);
+    const candidates=[];
+    (pages||[]).forEach(page=>{
+        const text=String(page.extract||"").replace(/\s+/g," ").trim();
+        if(text)candidates.push({text:text,source:String(page.title||"Wikipedia"),url:"https://es.wikipedia.org/wiki/"+encodeURIComponent(String(page.title||"").replace(/ /g,"_"))});
+    });
+    (sites||[]).forEach(site=>{
+        const text=String(site.description||"").replace(/\s+/g," ").trim();
+        if(text)candidates.push({text:text,source:String(site.title||"Sitio registrado"),url:String(site.url||"")});
+    });
+    const sentences=[];
+    candidates.forEach(item=>{
+        item.text.split(/(?<=[.!?])\s+/).forEach(sentence=>{
+            const clean=sentence.trim();
+            if(clean.length<35)return;
+            const normalized=normalizeText(clean);
+            const score=terms.reduce((total,term)=>total+(normalized.includes(term)?2:0),0);
+            if(score>0)sentences.push({text:clean,score:score,source:item.source,url:item.url});
+        });
+    });
+    sentences.sort((a,b)=>b.score-a.score);
+    const selected=[];
+    const seen=new Set();
+    for(const item of sentences){
+        const key=normalizeText(item.text);
+        if(seen.has(key))continue;
+        seen.add(key);selected.push(item);
+        if(selected.length>=5)break;
+    }
+    return {sentences:selected,sources:candidates};
+}
+
 async function executeSearch(q) {
     const requestId = ++searchRequestId;
 
@@ -1583,70 +1617,25 @@ async function executeSearch(q) {
             return;
         }
 
-        // MODO IA
+        // MODO IA: sintetiza datos recuperados de fuentes públicas y sitios registrados.
         if (currentMode === 'ia') {
+            const answer = chronionBuildAnswer(cleanQuery, wikiPages, dbResults);
             let html = '';
-
-            if (wikiPages.length) {
-                const page = wikiPages[0];
-
-                html += `
-                    <div class="ai-overview-card">
-
-                        <div class="ai-header">
-                            ✨ Vista informativa de Chronioñ
-                        </div>
-
-                        <div class="ai-content">
-
-                            <strong>
-                                ${escapeHTML(page.title)}
-                            </strong>
-
-                            <p style="margin-top:9px;">
-                                ${escapeHTML(page.extract || 'Sin resumen disponible.')}
-                            </p>
-
-                        </div>
-
-                        <div class="ai-disclaimer">
-                            Fuente: Wikipedia. Este resumen es informativo y no es una respuesta generada por un modelo de IA.
-                        </div>
-
-                        <a
-                            href="https://es.wikipedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, '_'))}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="result-title"
-                            style="font-size:14px;margin-top:12px;"
-                        >
-                            Leer artículo completo →
-                        </a>
-
-                    </div>
-                `;
+            if (answer.sentences.length) {
+                html += '<div class="ai-overview-card"><div class="ai-header">✨ Respuesta sintetizada por Chronioñ</div><div class="ai-content">';
+                html += '<p>He reunido información relacionada con tu pregunta y seleccionado los fragmentos más relevantes:</p><ul style="padding-left:20px;margin-top:12px;">';
+                answer.sentences.forEach(item => {
+                    html += '<li style="margin:10px 0;">' + escapeHTML(item.text) + '<div class="result-meta">Fuente: ' + escapeHTML(item.source) + ' · <a href="' + escapeHTML(safeURL(item.url)||'#') + '" target="_blank" rel="noopener noreferrer">Consultar fuente</a></div></li>';
+                });
+                html += '</ul></div><div class="ai-disclaimer">Respuesta extractiva basada en fuentes enlazadas; no es texto generado por un modelo de lenguaje. Comprueba las fuentes para datos importantes.</div></div>';
             }
-
-            if (dbResults.length) {
-                html += renderDBResults(dbResults);
+            if (dbResults.length) html += renderDBResults(dbResults);
+            if (wikiPages.length) html += renderWikiResults(wikiPages);
+            if (!answer.sentences.length && !dbResults.length && !wikiPages.length) {
+                html = '<div class="special-card"><div class="special-icon">🤖</div><h2>No encontré fuentes suficientes</h2><p>Prueba otra consulta o agrega sitios confiables al registro de Chronioñ.</p></div>';
             }
-
-            if (!wikiPages.length && !dbResults.length) {
-                html = `
-                    <div class="special-card">
-                        <div class="special-icon">🤖</div>
-                        <h2>No encontré información</h2>
-                        <p>Prueba con otras palabras o una búsqueda diferente.</p>
-                    </div>
-                `;
-            }
-
             resultsEl.innerHTML = html;
-
-            setStatus(
-                `Modo IA · ${wikiPages.length} artículos · ${dbResults.length} sitios`
-            );
-
+            setStatus('Modo IA · ' + answer.sentences.length + ' fragmentos útiles · ' + dbResults.length + ' sitios · ' + wikiPages.length + ' artículos');
             return;
         }
 
