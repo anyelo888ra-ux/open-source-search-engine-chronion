@@ -140,6 +140,12 @@
                 <button type="button" class="action-btn" onclick="location.href='search.html?q=Chronioñ+Browser'">Voy a tener suerte</button>
             </div>
         </form>
+        <nav class="chronion-feature-links" aria-label="Experiencias Chronioñ">
+            <a href="games.html">🎮 Chronioñ Arcade</a>
+            <a href="santa.html">🎅 Santa Village</a>
+            <a href="earth.html">🌍 Earth Explorer</a>
+            <a href="map.html">🗺️ Maps</a>
+        </nav>
     </main>
 
     <footer>
@@ -231,53 +237,23 @@
             }
         }
 
-        // ==========================================
-        // 2. MOTOR DE TEMAS ESTACIONALES (Corregido)
-        // ==========================================
-        const today = new Date();
-        const month = today.getMonth() + 1;
-
-        function applySeasonalTheme() {
-            const body = document.body;
-            const logoContainer = document.getElementById('logo-container');
-            const footerText = document.getElementById('footer-location');
-
-            if (month === 10) {
-                body.classList.add('theme-halloween');
-                logoContainer.innerHTML = `<svg class="logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="var(--accent-color)" d="M50 10 C20 10 10 40 10 60 C10 80 30 90 50 90 C70 90 90 80 90 60 C90 40 80 10 50 10 Z M30 50 L40 50 M60 50 L70 50 M50 70 Q60 80 70 70"/></svg>`;
-                footerText.innerText = "Chronioñ Web Engine 🎃 Spooky Edition";
-                document.getElementById('main-search-input').placeholder = "Busca algo terrorífico...";
-            } else if (month === 12) {
-                body.classList.add('theme-christmas');
-                logoContainer.innerHTML = `<svg class="logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><polygon fill="var(--accent-color)" points="50,10 90,80 10,80"/><polygon fill="var(--accent-color)" points="50,30 80,80 20,80"/><rect fill="#795548" width="10" height="10" x="45" y="80"/><circle fill="#fff" cx="50" cy="10" r="5"/></svg>`;
-                footerText.innerText = "Chronioñ Web Engine 🎄 Merry Christmas";
-                document.getElementById('main-search-input').placeholder = "¿Qué regalo estás buscando?";
-                startSnow();
-            } else {
-                footerText.innerText = "Chronioñ Web Engine © " + today.getFullYear();
-            }
-        }
-
-        // Efecto Nieve
-        function startSnow() {
-            setInterval(() => {
-                const snowflake = document.createElement('div');
-                snowflake.innerHTML = '❅';
-                snowflake.classList.add('snowflake');
-                snowflake.style.left = Math.random() * 100 + 'vw';
-                snowflake.style.animationDuration = Math.random() * 3 + 2 + 's';
-                snowflake.style.opacity = Math.random();
-                snowflake.style.fontSize = Math.random() * 10 + 10 + 'px';
-                document.body.appendChild(snowflake);
-                setTimeout(() => snowflake.remove(), 5000);
-            }, 200);
-        }
+        // Temas estacionales y nieve: gestionados por chronion-seasonal.js.
 
         // Funciones del Buscador
         function handleSearch(e) {
             e.preventDefault();
             const query = document.getElementById('main-search-input').value.trim();
-            if (query) window.location.href = `search.html?q=${encodeURIComponent(query)}`;
+            if (!query) return;
+            const normalized = query.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+            if (/\b(snake|serpiente)\b/.test(normalized)) {
+                window.location.href = 'games.html?game=snake';
+            } else if (normalized.includes('flappy')) {
+                window.location.href = 'games.html?game=flappy';
+            } else if (/\b(santa|navidad|papa noel)\b/.test(normalized)) {
+                window.location.href = 'santa.html';
+            } else {
+                window.location.href = 'search.html?q=' + encodeURIComponent(query);
+            }
         }
 
         function goToAIMode() {
@@ -288,7 +264,6 @@
 
         // Ejecutar al cargar
         document.addEventListener('DOMContentLoaded', () => {
-            applySeasonalTheme();
             renderUserProfile();
         });
     </script>
