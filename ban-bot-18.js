@@ -32,22 +32,14 @@
     }
 
     // 3. Función para banear
-    async function banearUsuario(palabraDetectada) {
-        // Obtener IP simulada (o real si usas ipify)
-        let ip = "190.0.0.1"; // IP por defecto (Venezuela)
-        try {
-            const res = await fetch('https://api.ipify.org?format=json');
-            const data = await res.json();
-            ip = data.ip;
-        } catch(e) {}
-
+    function banearUsuario(palabraDetectada) {
+        const clientId = "LOCAL-" + Math.random().toString(36).slice(2, 10).toUpperCase();
         const banData = {
-            ip: ip,
-            motivo: `Búsqueda de contenido +18 detectada: "${palabraDetectada}"`,
+            clientId: clientId,
+            motivo: 'Búsqueda de contenido restringido detectada.',
             expira: Date.now() + BAN_TIME,
             fecha: new Date().toLocaleString()
         };
-
         localStorage.setItem(STORAGE_KEY, JSON.stringify(banData));
         showBanScreen(banData.motivo, banData.expira);
     }
@@ -81,7 +73,7 @@
                 </p>
                 <div style="background: rgba(234,67,53,0.1); border: 1px solid rgba(234,67,53,0.3); padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: left; font-size: 13px;">
                     <p><b>Motivo:</b> ${motivo}</p>
-                    <p><b>IP Registrada:</b> ${JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}').ip || 'Desconocida'}</p>
+                    <p><b>ID local del bloqueo:</b> ${JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}').clientId || 'Local'}</p>
                     <p><b>Expiración:</b> en ${horas}h ${minutos}m</p>
                 </div>
                 <p style="font-size: 12px; color: #64748b;">Si crees que es un error, contacta al administrador del NEXUS HQ.</p>
