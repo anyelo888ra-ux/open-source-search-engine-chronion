@@ -100,6 +100,10 @@ Los servicios externos tienen sus propias políticas, disponibilidad y condicion
 | **index.html** | Página principal y búsqueda rápida. |
 | **search.html** | Resultados de búsqueda, categorías y easter eggs. |
 | **chat.html** | Chat experimental Chronioñ IA. |
+| **chat_widget.html** | Widget de chat local basado en respuestas configuradas. |
+| **chatbot.js** / **auto_responses.json** | Lógica y respuestas del widget local. |
+| **search-console.html** | Panel experimental de propiedades guardadas localmente; no verifica dominios en un servidor. |
+| **server_proxy.js** | Prototipo opcional de servidor Express, independiente del despliegue estático. |
 | **incognito.html** | Inicio del modo incógnito. |
 | **incognito-search.html** | Resultados en modo incógnito. |
 | **incognito-ai.html** | Chat incógnito. |
