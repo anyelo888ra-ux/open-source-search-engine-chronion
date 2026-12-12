@@ -39,6 +39,9 @@
     ".chronion-quick-searches{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px auto 0;max-width:650px}"+
     ".chronion-quick-searches button{border:1px solid "+season.border+";background:"+season.surface+";color:"+season.text+";padding:8px 13px;border-radius:18px;font-size:13px;cursor:pointer;transition:transform .18s,border-color .18s}"+
     ".chronion-quick-searches button:hover{transform:translateY(-2px);border-color:"+season.accent+"}"+
+    ".chronion-feature-links{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:18px auto 0;max-width:650px;padding:0 12px}"+
+    ".chronion-feature-links a{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border:1px solid "+season.border+";border-radius:13px;background:"+season.surface+";color:"+season.text+";text-decoration:none;font-size:13px;font-weight:700;transition:transform .18s,border-color .18s}"+
+    ".chronion-feature-links a:hover{transform:translateY(-2px);border-color:"+season.accent+"}"+
     ".chronion-toast{position:fixed;left:50%;bottom:62px;transform:translate(-50%,12px);z-index:10001;max-width:min(90vw,460px);padding:12px 18px;border:1px solid "+season.border+";border-radius:12px;background:"+season.surface+";color:"+season.text+";font:14px/1.45 'Segoe UI',sans-serif;text-align:center;box-shadow:0 8px 28px #0006;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}"+
     ".chronion-toast.visible{opacity:1;transform:translate(-50%,0)}"+
     "body.chronion-secret-mode{animation:chronionSecretHue 5s linear}@keyframes chronionSecretHue{to{filter:hue-rotate(360deg)}}"+
@@ -118,6 +121,35 @@
     }catch(error){console.warn("Chronioñ logo festivo:",error);}
   }
   decorateChronionLogo();
+
+  // Christmas snow: fixed overlay + CSS animation, never normal document text.
+  function startChristmasSnow(){
+    if(document.getElementById("chronion-snow-layer"))return;
+    const layer=document.createElement("div");
+    layer.id="chronion-snow-layer";
+    layer.setAttribute("aria-hidden","true");
+    const style=document.createElement("style");
+    style.textContent=
+      "#chronion-snow-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:4;contain:strict}"+
+      "#chronion-snow-layer .chronion-snowflake{position:absolute;top:-12vh;left:0;color:#fff;text-shadow:0 1px 8px #d9f4ff99;line-height:1;will-change:transform;animation:chronionSnowFall linear infinite}"+
+      "@keyframes chronionSnowFall{0%{transform:translate3d(0,-12vh,0) rotate(0deg)}100%{transform:translate3d(var(--snow-drift),112vh,0) rotate(360deg)}}"+
+      "@media(prefers-reduced-motion:reduce){#chronion-snow-layer{display:none!important}}";
+    document.head.appendChild(style);
+    for(let i=0;i<34;i++){
+      const flake=document.createElement("span");
+      flake.className="chronion-snowflake";
+      flake.textContent="❅";
+      flake.style.left=(Math.random()*100)+"%";
+      flake.style.fontSize=(10+Math.random()*15)+"px";
+      flake.style.opacity=(0.35+Math.random()*0.6).toFixed(2);
+      flake.style.setProperty("--snow-drift",((Math.random()*120)-60)+"px");
+      flake.style.animationDuration=(8+Math.random()*10)+"s";
+      flake.style.animationDelay=(-Math.random()*16)+"s";
+      layer.appendChild(flake);
+    }
+    document.body.appendChild(layer);
+  }
+  if(key==="christmas")startChristmasSnow();
 
   // Easter egg MINI: toda la página se encoge y hay que atrapar el botón 15 veces.
   function activateMiniMode(){
