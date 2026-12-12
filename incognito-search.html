@@ -808,7 +808,16 @@ mapsTab.addEventListener('click', event => {
 });
 
 if (query.trim()) {
-    executeSearch(query);
+    const egg = query.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    if (/\b(snake|serpiente)\b/.test(egg)) {
+        location.replace('games.html?game=snake');
+    } else if (egg.includes('flappy')) {
+        location.replace('games.html?game=flappy');
+    } else if (/\b(santa|navidad|papa noel)\b/.test(egg)) {
+        location.replace('santa.html');
+    } else {
+        executeSearch(query);
+    }
 } else {
     setStatus('Escribe algo en la barra para buscar.');
 }
