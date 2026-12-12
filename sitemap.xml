@@ -33,7 +33,7 @@
   </url>
   <url>
     <loc>https://chronion-search.duckdns.org/incognito-search.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -47,13 +47,13 @@
   <!-- Legales -->
   <url>
     <loc>https://chronion-search.duckdns.org/Privacy.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://chronion-search.duckdns.org/Conditions.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
@@ -75,7 +75,7 @@
   <url>
     <loc>https://chronion-search.duckdns.org/santa.html</loc>
     <lastmod>2026-12-12</lastmod>
-    <changefreq>seasonal</changefreq>
+    <changefreq>yearly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
